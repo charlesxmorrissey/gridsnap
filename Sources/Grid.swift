@@ -109,8 +109,8 @@ final class GridView: NSView {
         let c = hoverCell(at: convert(e.locationInWindow, from: nil))
         if c?.0 != hover?.0 || c?.1 != hover?.1 { hover = c; needsDisplay = true }
     }
-    override func mouseEntered(with e: NSEvent) {   // with "dimOthers", the panel under the cursor takes the keyboard, so the dimming follows the cursor
-        if gridActive, look.layout.dimOthers.value < 1, !panel.isKeyWindow { panel.makeKey(); panel.makeFirstResponder(self) }
+    override func mouseEntered(with e: NSEvent) {   // with the keyFollowsPointer default, the panel under the pointer takes the keyboard
+        if gridActive, defaults.bool(forKey: "keyFollowsPointer"), !panel.isKeyWindow { panel.makeKey(); panel.makeFirstResponder(self) }
         mouseMoved(with: e)
     }
     override func mouseExited(with e: NSEvent) { if hover != nil { hover = nil; needsDisplay = true } }
@@ -263,7 +263,7 @@ final class GridView: NSView {
     }
 }
 
-// a theme can fade the panels on the other displays ("dimOthers") instead of, or as well as, drawing the focus ring
+// a theme can fade the panels that do not have the keyboard ("dimOthers") instead of, or as well as, drawing the focus ring
 func dimAlpha(_ g: GridView) -> CGFloat { g.panel.isKeyWindow ? 1 : look.layout.dimOthers.value }
 func refreshDim() { NSAnimationContext.runAnimationGroup { c in c.duration = 0.12; grids.forEach { $0.panel.animator().alphaValue = dimAlpha($0) } } }
 

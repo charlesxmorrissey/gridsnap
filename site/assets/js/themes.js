@@ -20,6 +20,7 @@
     "iconSize",
     "headerGap",
     "nameSize",
+    "dimOthers",
     "shadow",
     "glass",
   ];
@@ -38,7 +39,7 @@
   "keycap":    { "radius": 4 },
   "focusRing": { "lineWidth": 2 },
   "hover":     {},
-  "layout":    { "width": 480, "padding": 10, "headerTop": 16, "iconSize": 36, "headerGap": 10, "nameSize": 20, "shadow": false, "glass": true },
+  "layout":    { "width": 480, "padding": 10, "headerTop": 16, "iconSize": 36, "headerGap": 10, "nameSize": 20, "dimOthers": "100%", "shadow": false, "glass": true },
   "spacing": 4,
   "dark": {
     "header":    { "text": "#FFFFFF 90%" },
@@ -511,6 +512,15 @@
       if (p === "shadow" || p === "glass") {
         if (typeof v !== "boolean")
           throw new ThemeProblem(`layout.${p} must be true or false.`);
+      } else if (p === "dimOthers") {
+        const n =
+          typeof v === "string" && /^\d+(\.\d+)?%$/.test(v)
+            ? parseFloat(v)
+            : NaN;
+        if (!(n >= 0 && n <= 100))
+          throw new ThemeProblem(
+            "layout.dimOthers must be a percentage in quotes.",
+          );
       } else if (p === "cellsHeight" && v === undefined) continue;
       else if (typeof v !== "number")
         throw new ThemeProblem(`layout.${p} must be a number.`);
