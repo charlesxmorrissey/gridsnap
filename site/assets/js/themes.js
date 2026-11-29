@@ -1,29 +1,7 @@
 (function () {
   const GS = (window.GS = window.GS || {});
-  const elements = [
-    "panel",
-    "header",
-    "cell",
-    "ghost",
-    "selection",
-    "pending",
-    "hover",
-    "preset",
-    "keycap",
-    "focusRing",
-  ];
-  const layoutProperties = [
-    "width",
-    "cellsHeight",
-    "padding",
-    "headerTop",
-    "iconSize",
-    "headerGap",
-    "nameSize",
-    "dimOthers",
-    "shadow",
-    "glass",
-  ];
+  const elements = ["panel", "header", "cell", "ghost", "selection", "pending", "hover", "preset", "keycap", "focusRing"];
+  const layoutProperties = ["width", "cellsHeight", "padding", "headerTop", "iconSize", "headerGap", "nameSize", "dimOthers", "shadow", "glass"];
   const properties = ["fill", "stroke", "text", "lineWidth", "radius"];
 
   const builtin = [
@@ -326,8 +304,7 @@
 
   class ThemeProblem extends Error {}
 
-  const isObject = (v) =>
-    v !== null && typeof v === "object" && !Array.isArray(v);
+  const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
   function relaxed(text) {
     let out = "";
@@ -354,8 +331,7 @@
         let j = i + 1;
         while (j < n) {
           if (/\s/.test(text[j])) j++;
-          else if (text[j] === "/" && text[j + 1] === "/")
-            while (j < n && text[j] !== "\n") j++;
+          else if (text[j] === "/" && text[j + 1] === "/") while (j < n && text[j] !== "\n") j++;
           else if (text[j] === "/" && text[j + 1] === "*") {
             const k = text.indexOf("*/", j + 2);
             j = k < 0 ? n : k + 2;
@@ -384,12 +360,7 @@
     for (const k of Object.keys(json).sort()) {
       if (k === "spacing") continue;
       const v = json[k];
-      if (!(
-        elements.includes(k) ||
-        k === "layout" ||
-        (modes && (k === "dark" || k === "light"))
-      ))
-        return `Unknown key “${k}”.`;
+      if (!(elements.includes(k) || k === "layout" || (modes && (k === "dark" || k === "light")))) return `Unknown key “${k}”.`;
       if (!isObject(v)) return `“${k}” must be an object in braces.`;
       if (k === "layout") {
         const bad = Object.keys(v)
@@ -415,17 +386,11 @@
     try {
       json = JSON.parse(clean);
     } catch (error) {
-      if (!clean.trim())
-        throw new ThemeProblem("The file must hold one object in braces.");
+      if (!clean.trim()) throw new ThemeProblem("The file must hold one object in braces.");
       const line = lineOf(clean, error);
-      throw new ThemeProblem(
-        line
-          ? `Line ${line} is not valid JSON.`
-          : "The file is not valid JSON.",
-      );
+      throw new ThemeProblem(line ? `Line ${line} is not valid JSON.` : "The file is not valid JSON.");
     }
-    if (!isObject(json))
-      throw new ThemeProblem("The file must hold one object in braces.");
+    if (!isObject(json)) throw new ThemeProblem("The file must hold one object in braces.");
     const p = keyProblem(json);
     if (p) throw new ThemeProblem(p);
     return json;
@@ -433,8 +398,7 @@
 
   function merged(a, b) {
     const out = Object.assign({}, a);
-    for (const k of Object.keys(b))
-      out[k] = isObject(out[k]) && isObject(b[k]) ? merged(out[k], b[k]) : b[k];
+    for (const k of Object.keys(b)) out[k] = isObject(out[k]) && isObject(b[k]) ? merged(out[k], b[k]) : b[k];
     return out;
   }
 
@@ -443,8 +407,7 @@
   function resolved(theme, dark) {
     const mode = (t) => {
       const shared = {};
-      for (const k of Object.keys(t))
-        if (k !== "dark" && k !== "light") shared[k] = t[k];
+      for (const k of Object.keys(t)) if (k !== "dark" && k !== "light") shared[k] = t[k];
       const own = t[dark ? "dark" : "light"];
       return merged(shared, isObject(own) ? own : {});
     };
@@ -455,25 +418,14 @@
     const bad = new ThemeProblem(`${path}: “${s}” is not a colour.`);
     const parts = s.toLowerCase().split(" ").filter(Boolean);
     let alpha = 1;
-    if (
-      parts.length === 2 &&
-      /^\+?(\d+\.?\d*|\.\d+)%$/.test(parts[1]) &&
-      parseFloat(parts[1]) <= 100
-    )
-      alpha = parseFloat(parts[1]) / 100;
+    if (parts.length === 2 && /^\+?(\d+\.?\d*|\.\d+)%$/.test(parts[1]) && parseFloat(parts[1]) <= 100) alpha = parseFloat(parts[1]) / 100;
     else if (parts.length !== 1) throw bad;
     if (parts[0] === "accent") return { accent: true, a: alpha };
     if (parts[0] === "none") return { r: 0, g: 0, b: 0, a: 0 };
     const hex = parts[0].slice(1);
-    if (parts[0][0] !== "#" || !/^([0-9a-f]{6}|[0-9a-f]{8})$/.test(hex))
-      throw bad;
+    if (parts[0][0] !== "#" || !/^([0-9a-f]{6}|[0-9a-f]{8})$/.test(hex)) throw bad;
     const v = (i) => parseInt(hex.slice(i, i + 2), 16);
-    return {
-      r: v(0),
-      g: v(2),
-      b: v(4),
-      a: (hex.length === 8 ? v(6) / 255 : 1) * alpha,
-    };
+    return { r: v(0), g: v(2), b: v(4), a: (hex.length === 8 ? v(6) / 255 : 1) * alpha };
   }
 
   function look(json, dark) {
@@ -485,21 +437,18 @@
       for (const p of ["fill", "stroke", "text"]) {
         const v = style[p];
         if (v === undefined || v === null) continue;
-        if (typeof v !== "string")
-          throw new ThemeProblem(`${e}.${p} must be a colour in quotes.`);
+        if (typeof v !== "string") throw new ThemeProblem(`${e}.${p} must be a colour in quotes.`);
         s[p] = paint(v, `${e}.${p}`);
       }
       for (const p of ["lineWidth", "radius"]) {
         const v = style[p];
         if (v === undefined || v === null) continue;
-        if (typeof v !== "number")
-          throw new ThemeProblem(`${e}.${p} must be a number.`);
+        if (typeof v !== "number") throw new ThemeProblem(`${e}.${p} must be a number.`);
         s[p] = v;
       }
       out[e] = s;
     }
-    if (typeof all.spacing !== "number")
-      throw new ThemeProblem("spacing must be a number.");
+    if (typeof all.spacing !== "number") throw new ThemeProblem("spacing must be a number.");
     out.spacing = all.spacing;
     out.layout = layout(isObject(all.layout) ? all.layout : {});
     return out;
@@ -510,47 +459,21 @@
     for (const p of layoutProperties) {
       const v = all[p];
       if (p === "shadow" || p === "glass") {
-        if (typeof v !== "boolean")
-          throw new ThemeProblem(`layout.${p} must be true or false.`);
+        if (typeof v !== "boolean") throw new ThemeProblem(`layout.${p} must be true or false.`);
       } else if (p === "dimOthers") {
-        const n =
-          typeof v === "string" && /^\d+(\.\d+)?%$/.test(v)
-            ? parseFloat(v)
-            : NaN;
-        if (!(n >= 0 && n <= 100))
-          throw new ThemeProblem(
-            "layout.dimOthers must be a percentage in quotes.",
-          );
+        const n = typeof v === "string" && /^\d+(\.\d+)?%$/.test(v) ? parseFloat(v) : NaN;
+        if (!(n >= 0 && n <= 100)) throw new ThemeProblem("layout.dimOthers must be a percentage in quotes.");
       } else if (p === "cellsHeight" && v === undefined) continue;
-      else if (typeof v !== "number")
-        throw new ThemeProblem(`layout.${p} must be a number.`);
+      else if (typeof v !== "number") throw new ThemeProblem(`layout.${p} must be a number.`);
       l[p] = v;
     }
-    const positive = ["width", "cellsHeight", "nameSize"].find(
-      (p) => p in l && l[p] <= 0,
-    );
-    if (positive)
-      throw new ThemeProblem(`layout.${positive} must be more than 0.`);
-    const nonNegative = ["padding", "headerTop", "iconSize", "headerGap"].find(
-      (p) => l[p] < 0,
-    );
-    if (nonNegative)
-      throw new ThemeProblem(`layout.${nonNegative} must be 0 or more.`);
-    const tooLarge = [
-      "width",
-      "cellsHeight",
-      "nameSize",
-      "padding",
-      "headerTop",
-      "iconSize",
-      "headerGap",
-    ].find((p) => l[p] > 2000);
-    if (tooLarge)
-      throw new ThemeProblem(`layout.${tooLarge} must be 2000 or less.`);
-    if (2 * l.padding >= l.width)
-      throw new ThemeProblem(
-        "layout.padding must be less than half of layout.width.",
-      );
+    const positive = ["width", "cellsHeight", "nameSize"].find((p) => p in l && l[p] <= 0);
+    if (positive) throw new ThemeProblem(`layout.${positive} must be more than 0.`);
+    const nonNegative = ["padding", "headerTop", "iconSize", "headerGap"].find((p) => l[p] < 0);
+    if (nonNegative) throw new ThemeProblem(`layout.${nonNegative} must be 0 or more.`);
+    const tooLarge = ["width", "cellsHeight", "nameSize", "padding", "headerTop", "iconSize", "headerGap"].find((p) => l[p] > 2000);
+    if (tooLarge) throw new ThemeProblem(`layout.${tooLarge} must be 2000 or less.`);
+    if (2 * l.padding >= l.width) throw new ThemeProblem("layout.padding must be less than half of layout.width.");
     return l;
   }
 
@@ -594,32 +517,27 @@
   const looks = {};
   for (const t of builtin.concat([example])) looks[t.name] = load(t.json);
 
-  const escape = (s) =>
-    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   function highlight(text, accent) {
-    const re =
-      /("(?:[^"\\\n]|\\.)*"?)(\s*:)?|(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|(-?\d+\.?\d*(?:[eE][+-]?\d+)?)|([{}\[\],:])/g;
+    const re = /("(?:[^"\\\n]|\\.)*"?)(\s*:)?|(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|(-?\d+\.?\d*(?:[eE][+-]?\d+)?)|([{}\[\],:])/g;
     let out = "";
     let last = 0;
     let m;
     while ((m = re.exec(text))) {
       out += escape(text.slice(last, m.index));
       last = re.lastIndex;
-      if (m[1] !== undefined && m[2] !== undefined)
-        out += `<span class="tk-k">${escape(m[1])}</span><span class="tk-p">${m[2]}</span>`;
+      if (m[1] !== undefined && m[2] !== undefined) out += `<span class="tk-k">${escape(m[1])}</span><span class="tk-p">${m[2]}</span>`;
       else if (m[1] !== undefined) {
         let mark = "";
         try {
           const c = paint(m[1].replace(/^"|"$/g, ""), "");
-          if (c.accent || c.a > 0)
-            mark = ` style="--c:${css(Object.assign({}, c, { a: 1 }), accent)}"`;
+          if (c.accent || c.a > 0) mark = ` style="--c:${css(Object.assign({}, c, { a: 1 }), accent)}"`;
         } catch (error) {
           mark = "";
         }
         out += `<span class="tk-s"${mark}>${escape(m[1])}</span>`;
-      } else if (m[3] !== undefined)
-        out += `<span class="tk-c">${escape(m[3])}</span>`;
+      } else if (m[3] !== undefined) out += `<span class="tk-c">${escape(m[3])}</span>`;
       else if (m[4] !== undefined) out += `<span class="tk-n">${m[4]}</span>`;
       else out += `<span class="tk-p">${m[5]}</span>`;
     }
@@ -640,12 +558,7 @@
     pick(name, touched) {
       const t = builtin.concat([example]).find((x) => x.name === name);
       if (!t) return;
-      store.set({
-        name,
-        text: t.json,
-        looks: looks[name],
-        touched: touched || store.touched,
-      });
+      store.set({ name, text: t.json, looks: looks[name], touched: touched || store.touched });
     },
     sub(f) {
       subscribers.push(f);
@@ -655,18 +568,6 @@
     },
   };
 
-  GS.themes = {
-    builtin,
-    example,
-    elements,
-    layoutProperties,
-    properties,
-    accents,
-    load,
-    problem,
-    css,
-    looks,
-    highlight,
-  };
+  GS.themes = { builtin, example, elements, layoutProperties, properties, accents, load, problem, css, looks, highlight };
   GS.store = store;
 })();

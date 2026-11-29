@@ -12,27 +12,9 @@
     { min: 0, w: 700, h: 620, list: false },
   ];
   const apps = [
-    {
-      id: "code",
-      name: "Editor",
-      icon: "app-editor",
-      title: "Amber.json",
-      at: [0.535, 0.545, 0.42, 0.4],
-    },
-    {
-      id: "term",
-      name: "Terminal",
-      icon: "app-terminal",
-      title: "Terminal",
-      at: [0.47, 0.075, 0.4, 0.385],
-    },
-    {
-      id: "notes",
-      name: "Notes",
-      icon: "app-notes",
-      title: "Notes",
-      at: [0.17, 0.26, 0.4, 0.56],
-    },
+    { id: "code", name: "Editor", icon: "app-editor", title: "Amber.json", at: [0.535, 0.545, 0.42, 0.4] },
+    { id: "term", name: "Terminal", icon: "app-terminal", title: "Terminal", at: [0.47, 0.075, 0.4, 0.385] },
+    { id: "notes", name: "Notes", icon: "app-notes", title: "Notes", at: [0.17, 0.26, 0.4, 0.56] },
   ];
   const cycle = ["Default", "Sunset", "Nord", "Blueprint", "Tiles"];
   const state = { dark: true, gap: 8 };
@@ -43,10 +25,7 @@
       '<div class="code-tabs"><span class="is-on"><i></i>Amber.json</span><span>Nord.json</span></div><pre>' +
       GS.themes.example.json
         .split("\n")
-        .map(
-          (l) =>
-            `<span class="ln">${GS.themes.highlight(l, "#0A84FF").replace(/ style="[^"]*"/g, "") || " "}</span>`,
-        )
+        .map((l) => `<span class="ln">${GS.themes.highlight(l, "#0A84FF").replace(/ style="[^"]*"/g, "") || " "}</span>`)
         .join("") +
       "</pre>",
     term: '<pre><span class="tp">~</span> <span class="ta">❯</span> brew install --cask konieczkow/tap/gridsnap\n<span class="tb"><span class="ta">==&gt;</span> Installing Cask gridsnap</span>\n<span class="tb"><span class="ta">==&gt;</span> Moving App \'GridSnap.app\' to \'/Applications/GridSnap.app\'</span>\n🍺  gridsnap was successfully installed!\n<span class="tp">~</span> <span class="ta">❯</span> open -a GridSnap\n<span class="tp">~</span> <span class="ta">❯</span> <span class="tcur"></span></pre>',
@@ -79,16 +58,7 @@
   const select = document.querySelector("[data-theme-select]");
   const modeButtons = Array.from(document.querySelectorAll(".seg [data-mode]"));
 
-  const wins = apps.map((a) =>
-    Object.assign(
-      {
-        el: host.querySelector(`[data-win="${a.id}"]`),
-        frame: null,
-        snap: null,
-      },
-      a,
-    ),
-  );
+  const wins = apps.map((a) => Object.assign({ el: host.querySelector(`[data-win="${a.id}"]`), frame: null, snap: null }, a));
   const byId = Object.fromEntries(wins.map((w) => [w.id, w]));
   let order = wins.slice();
   let L = layouts[0];
@@ -106,21 +76,14 @@
   let hudTimer = null;
   let live = false;
   let touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
-  const invite = () =>
-    touch
-      ? "This demo is live. Tap the screen to try it."
-      : "This demo is live. Drag across the grid.";
+  const invite = () => (touch ? "This demo is live. Tap the screen to try it." : "This demo is live. Drag across the grid.");
 
   function setLive(on) {
     live = on;
     host.classList.toggle("is-live", on);
   }
 
-  const panel = new GS.Panel(panelHost, {
-    aspect: (L.h - MENU) / L.w,
-    screenWidth: L.w,
-    app: { name: "Notes", icon: "app-notes" },
-  });
+  const panel = new GS.Panel(panelHost, { aspect: (L.h - MENU) / L.w, screenWidth: L.w, app: { name: "Notes", icon: "app-notes" } });
 
   const vis = () => ({ x: 0, y: MENU, w: L.w, h: L.h - MENU });
   const focused = () => order[order.length - 1];
@@ -157,11 +120,7 @@
     s.height = fr.h + "px";
   }
 
-  const near = (a, b) =>
-    Math.abs(a.x - b.x) <= 2 &&
-    Math.abs(a.y - b.y) <= 2 &&
-    Math.abs(a.w - b.w) <= 2 &&
-    Math.abs(a.h - b.h) <= 2;
+  const near = (a, b) => Math.abs(a.x - b.x) <= 2 && Math.abs(a.y - b.y) <= 2 && Math.abs(a.w - b.w) <= 2 && Math.abs(a.h - b.h) <= 2;
 
   function focus(w) {
     order = order.filter((o) => o !== w).concat([w]);
@@ -183,11 +142,7 @@
     const accent = store.accentColour(state.dark);
     panel.setLook(look, state.dark, accent);
     const fill = look.selection.fill;
-    if (fill)
-      host.style.setProperty(
-        "--glow",
-        GS.themes.css(Object.assign({}, fill, { a: 0.5 }), accent),
-      );
+    if (fill) host.style.setProperty("--glow", GS.themes.css(Object.assign({}, fill, { a: 0.5 }), accent));
     place();
   }
 
@@ -241,12 +196,7 @@
     panelHost.classList.add("is-open");
     panel.updateHover(true);
     status.classList.add("is-on");
-    if (!auto)
-      say(
-        touch
-          ? "Drag across the cells, then lift your finger."
-          : "Drag across the cells, or use the arrow keys and Return.",
-      );
+    if (!auto) say(touch ? "Drag across the cells, then lift your finger." : "Drag across the cells, or use the arrow keys and Return.");
     cue();
   }
 
@@ -297,12 +247,7 @@
       lastSnap = { win: target, frame: original };
     }
     hideGrid();
-    if (!auto)
-      say(
-        touch
-          ? `Snapped to ${p.name}.`
-          : `Snapped to ${p.name}. Press Z to undo.`,
-      );
+    if (!auto) say(touch ? `Snapped to ${p.name}.` : `Snapped to ${p.name}. Press Z to undo.`);
   }
 
   function cancelGrid(quiet) {
@@ -314,12 +259,7 @@
     panel.onPanel();
     preview();
     hideGrid();
-    if (!auto && !quiet)
-      say(
-        touch
-          ? "Cancelled. Tap Show grid to open the grid again."
-          : "Cancelled. Press D to show the grid again.",
-      );
+    if (!auto && !quiet) say(touch ? "Cancelled. Tap Show grid to open the grid again." : "Cancelled. Press D to show the grid again.");
   }
 
   function undoSnap() {
@@ -358,12 +298,7 @@
 
   function home(w) {
     const v = vis();
-    return {
-      x: w.at[0] * v.w,
-      y: MENU + w.at[1] * v.h,
-      w: w.at[2] * v.w,
-      h: w.at[3] * v.h,
-    };
+    return { x: w.at[0] * v.w, y: MENU + w.at[1] * v.h, w: w.at[2] * v.w, h: w.at[3] * v.h };
   }
 
   function reset(slow) {
@@ -377,11 +312,7 @@
     lastSnap = null;
     order = wins.slice();
     focus(byId.notes);
-    if (slow)
-      setTimeout(
-        () => wins.forEach((w) => w.el.classList.remove("is-slow")),
-        700,
-      );
+    if (slow) setTimeout(() => wins.forEach((w) => w.el.classList.remove("is-slow")), 700);
   }
 
   function fit() {
@@ -393,11 +324,7 @@
       host.style.aspectRatio = `${L.w} / ${L.h}`;
       stage.style.width = L.w + "px";
       stage.style.height = L.h + "px";
-      panel.set({
-        aspect: (L.h - MENU) / L.w,
-        screenWidth: L.w,
-        list: L.list !== false,
-      });
+      panel.set({ aspect: (L.h - MENU) / L.w, screenWidth: L.w, list: L.list !== false });
       const was = auto;
       stopAuto();
       reset(false);
@@ -414,20 +341,13 @@
   }
 
   function toStage(p) {
-    return {
-      x: parseFloat(panelHost.style.left) + p.x * panel.fit,
-      y: parseFloat(panelHost.style.top) + (panel.H - p.y) * panel.fit,
-    };
+    return { x: parseFloat(panelHost.style.left) + p.x * panel.fit, y: parseFloat(panelHost.style.top) + (panel.H - p.y) * panel.fit };
   }
 
   function toPanel(s) {
     const x = (s.x - parseFloat(panelHost.style.left)) / panel.fit;
     const top = (s.y - parseFloat(panelHost.style.top)) / panel.fit;
-    return {
-      x,
-      y: panel.H - top,
-      inside: x >= 0 && x <= panel.W && top >= 0 && top <= panel.H,
-    };
+    return { x, y: panel.H - top, inside: x >= 0 && x <= panel.W && top >= 0 && top <= panel.H };
   }
 
   function moveCursor(p) {
@@ -484,10 +404,7 @@
         const k = t / total;
         const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
         const to = target();
-        moveCursor({
-          x: from.x + (to.x - from.x) * e,
-          y: from.y + (to.y - from.y) * e,
-        });
+        moveCursor({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e });
         if (each) each();
         return t >= total;
       });
@@ -523,11 +440,7 @@
       }
       setStep(2);
       await wait(260);
-      await glide(
-        () => toStage(panel.point(to[0], to[1])),
-        1150,
-        () => panel.track(toPanel(pos), performance.now()),
-      );
+      await glide(() => toStage(panel.point(to[0], to[1])), 1150, () => panel.track(toPanel(pos), performance.now()));
       await wait(520);
       setStep(3);
       cursor.classList.remove("is-down");
@@ -607,11 +520,7 @@
         focus(w);
         if (first) adopt(e);
         else {
-          say(
-            touch
-              ? "Tap Show grid to open the grid for this window."
-              : "Press D to show the grid for this window.",
-          );
+          say(touch ? "Tap Show grid to open the grid for this window." : "Press D to show the grid for this window.");
           if (e.target.closest(".win-bar")) startMove(w, e);
         }
         cue();
@@ -648,14 +557,8 @@
     w.el.classList.add("is-loose");
     bar.setPointerCapture(e.pointerId);
     const move = (ev) => {
-      const x = Math.min(
-        Math.max(f.x + (ev.clientX - sx) / scale, 80 - f.w),
-        L.w - 80,
-      );
-      const y = Math.min(
-        Math.max(f.y + (ev.clientY - sy) / scale, MENU),
-        L.h - 40,
-      );
+      const x = Math.min(Math.max(f.x + (ev.clientX - sx) / scale, 80 - f.w), L.w - 80);
+      const y = Math.min(Math.max(f.y + (ev.clientY - sy) / scale, MENU), L.h - 40);
       setFrame(w, { x, y, w: f.w, h: f.h });
     };
     const end = () => {
@@ -714,22 +617,13 @@
     }),
   );
 
-  const names = GS.themes.builtin
-    .map((t) => t.name)
-    .concat([GS.themes.example.name]);
-  select.innerHTML = names
-    .map(
-      (n) =>
-        `<option value="${n}">${n === GS.themes.example.name ? `${n} (example)` : n}</option>`,
-    )
-    .join("");
+  const names = GS.themes.builtin.map((t) => t.name).concat([GS.themes.example.name]);
+  select.innerHTML = names.map((n) => `<option value="${n}">${n === GS.themes.example.name ? `${n} (example)` : n}</option>`).join("");
   select.addEventListener("change", () => store.pick(select.value, true));
   modeButtons.forEach((b) =>
     b.addEventListener("click", () => {
       state.dark = b.dataset.mode === "dark";
-      modeButtons.forEach((o) =>
-        o.setAttribute("aria-pressed", String(o === b)),
-      );
+      modeButtons.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
       applyLook();
     }),
   );
@@ -740,13 +634,7 @@
 
   function tickClock() {
     const d = new Date();
-    const day = d
-      .toLocaleDateString("en-GB", {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-      })
-      .replace(/,/g, "");
+    const day = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(/,/g, "");
     clock.textContent = `${day}\u2002${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
   }
   tickClock();

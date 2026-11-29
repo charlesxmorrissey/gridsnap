@@ -4,10 +4,7 @@
   const f = (v) => +v.toFixed(3);
   const fluidWidth = 480;
   const measure = document.createElement("canvas").getContext("2d");
-  const family = () =>
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--font-mac")
-      .trim() || "sans-serif";
+  const family = () => getComputedStyle(document.documentElement).getPropertyValue("--font-mac").trim() || "sans-serif";
   const fit = (text, font, width) => {
     if (!measure) return text;
     measure.font = `${font} ${family()}`;
@@ -24,10 +21,7 @@
     return Number.isFinite(i) ? clamp(Math.floor(i), 0, n - 1) : 0;
   };
   const panels = new Set();
-  const anyDragging = (panel) =>
-    panel.dragging ||
-    (panel.o.group !== undefined &&
-      [...panels].some((p) => p.dragging && p.o.group === panel.o.group));
+  const anyDragging = (panel) => panel.dragging || (panel.o.group !== undefined && [...panels].some((p) => p.dragging && p.o.group === panel.o.group));
   const refreshHover = () => panels.forEach((p) => p.updateHover(true));
 
   GS.presets = [
@@ -108,37 +102,17 @@
       this.showsHeader = !!(o.header && o.app);
       this.headerBlock = Math.max(l.iconSize, l.nameSize * 1.2);
       this.headerH = this.showsHeader ? l.headerTop + this.headerBlock : 0;
-      const top = this.showsHeader
-        ? l.headerTop + this.headerBlock + l.headerGap
-        : this.pad;
+      const top = this.showsHeader ? l.headerTop + this.headerBlock + l.headerGap : this.pad;
       this.list = o.list ? o.presets.slice(0, 9) : [];
-      this.listH = this.list.length
-        ? Math.floor((this.list.length + 2) / 3) * 20 + 8
-        : 0;
-      const cellsH =
-        l.cellsHeight === undefined
-          ? (this.W - 2 * this.pad) * o.aspect
-          : l.cellsHeight;
+      this.listH = this.list.length ? Math.floor((this.list.length + 2) / 3) * 20 + 8 : 0;
+      const cellsH = l.cellsHeight === undefined ? (this.W - 2 * this.pad) * o.aspect : l.cellsHeight;
       this.H = cellsH + this.pad + this.listH + top;
-      this.fit = o.screenWidth
-        ? Math.min(
-            1,
-            o.screenWidth / this.W,
-            (o.screenWidth * o.aspect) / this.H,
-          )
-        : 1;
-      this.grid = {
-        x: this.pad,
-        y: this.pad + this.listH,
-        w: this.W - 2 * this.pad,
-        h: cellsH,
-      };
+      this.fit = o.screenWidth ? Math.min(1, o.screenWidth / this.W, (o.screenWidth * o.aspect) / this.H) : 1;
+      this.grid = { x: this.pad, y: this.pad + this.listH, w: this.W - 2 * this.pad, h: cellsH };
       this.svg.setAttribute("viewBox", `0 0 ${f(this.W)} ${f(this.H)}`);
       this.el.style.aspectRatio = `${f(this.W)} / ${f(this.H)}`;
       const fluid = Math.min(1, fluidWidth / this.W, fluidWidth / this.H);
-      this.el.style.width = o.fluid
-        ? f(((this.W * fluid) / fluidWidth) * 100) + "%"
-        : f(this.W * this.fit) + "px";
+      this.el.style.width = o.fluid ? f(((this.W * fluid) / fluidWidth) * 100) + "%" : f(this.W * this.fit) + "px";
       const r = Math.max(this.look.panel.radius || 0, 0);
       this.el.style.borderRadius = `${f((r / this.W) * 100)}% / ${f((r / this.H) * 100)}%`;
       this.el.classList.toggle("no-glass", !l.glass);
@@ -165,23 +139,13 @@
     box(x, y, w, h, s, extra) {
       const r = Math.min(Math.max(s.radius || 0, 0), w / 2, h / 2);
       const lw = s.lineWidth === undefined ? 1 : s.lineWidth;
-      const stroke =
-        s.stroke && lw > 0
-          ? ` stroke="${this.css(s.stroke)}" stroke-width="${f(lw)}"`
-          : "";
+      const stroke = s.stroke && lw > 0 ? ` stroke="${this.css(s.stroke)}" stroke-width="${f(lw)}"` : "";
       return `<rect x="${f(x)}" y="${f(this.H - y - h)}" width="${f(Math.max(w, 0))}" height="${f(Math.max(h, 0))}" rx="${f(Math.max(r, 0))}" fill="${s.fill ? this.css(s.fill) : "none"}"${stroke}${extra || ""}/>`;
     }
 
     rim(s, fill) {
-      const i = s.stroke
-        ? Math.max(s.lineWidth === undefined ? 1 : s.lineWidth, 0) / 2
-        : 0;
-      const style = {
-        fill: fill ? s.fill : null,
-        stroke: s.stroke,
-        lineWidth: s.lineWidth,
-        radius: (this.look.panel.radius || 0) - i,
-      };
+      const i = s.stroke ? Math.max(s.lineWidth === undefined ? 1 : s.lineWidth, 0) / 2 : 0;
+      const style = { fill: fill ? s.fill : null, stroke: s.stroke, lineWidth: s.lineWidth, radius: (this.look.panel.radius || 0) - i };
       return this.box(i, i, this.W - 2 * i, this.H - 2 * i, style);
     }
 
@@ -191,19 +155,10 @@
       const cw = g.w / cols;
       const ch = g.h / rows;
       const inset = Math.max(this.look.spacing, 0) / 2;
-      const gap = (i, n) =>
-        !marks || i === 0 || i === n
-          ? 0
-          : (i * 2) % n === 0
-            ? 3
-            : (i * 3) % n === 0 || (i * 4) % n === 0
-              ? 1.5
-              : 0;
+      const gap = (i, n) => (!marks || i === 0 || i === n ? 0 : (i * 2) % n === 0 ? 3 : (i * 3) % n === 0 || (i * 4) % n === 0 ? 1.5 : 0);
       const edge = (c, n, size, tol, sign) => {
         const i = Math.round(c);
-        return Math.abs(c - i) <= tol
-          ? i * size + sign * (inset + gap(i, n))
-          : c * size;
+        return Math.abs(c - i) <= tol ? i * size + sign * (inset + gap(i, n)) : c * size;
       };
       const x0 = g.x + edge(r.x, cols, cw, tolX || 0, 1);
       const x1 = g.x + edge(r.x + r.w, cols, cw, tolX || 0, -1);
@@ -214,38 +169,21 @@
 
     entryRect(i) {
       const w = this.grid.w / 3;
-      return {
-        x: this.grid.x + (i % 3) * w,
-        y:
-          this.pad +
-          (Math.floor((this.list.length - 1) / 3) - Math.floor(i / 3)) * 20,
-        w,
-        h: 20,
-      };
+      return { x: this.grid.x + (i % 3) * w, y: this.pad + (Math.floor((this.list.length - 1) / 3) - Math.floor(i / 3)) * 20, w, h: 20 };
     }
 
     get selection() {
       if (!this.start || !this.end) return null;
       const s = this.start;
       const e = this.end;
-      return {
-        x0: Math.min(s[0], e[0]),
-        x1: Math.max(s[0], e[0]),
-        y0: Math.min(s[1], e[1]),
-        y1: Math.max(s[1], e[1]),
-      };
+      return { x0: Math.min(s[0], e[0]), x1: Math.max(s[0], e[0]), y0: Math.min(s[1], e[1]), y1: Math.max(s[1], e[1]) };
     }
 
     get selectionFraction() {
       const s = this.selection;
       if (!s) return null;
       const { cols, rows } = this.o;
-      return {
-        x: s.x0 / cols,
-        y: s.y0 / rows,
-        w: (s.x1 - s.x0 + 1) / cols,
-        h: (s.y1 - s.y0 + 1) / rows,
-      };
+      return { x: s.x0 / cols, y: s.y0 / rows, w: (s.x1 - s.x0 + 1) / cols, h: (s.y1 - s.y0 + 1) / rows };
     }
 
     draw() {
@@ -260,11 +198,7 @@
         const x = this.grid.x + 2;
         const top = L.layout.headerTop;
         base += `<use href="#${this.o.app.icon}" x="${f(x)}" y="${f(top + (this.headerBlock - size) / 2)}" width="${f(size)}" height="${f(size)}"/>`;
-        const name = fit(
-          this.o.app.name,
-          `500 ${L.layout.nameSize}px`,
-          this.grid.x + this.grid.w - (x + size) - 12,
-        );
+        const name = fit(this.o.app.name, `500 ${L.layout.nameSize}px`, this.grid.x + this.grid.w - (x + size) - 12);
         base += `<text class="gs-name" x="${f(x + size + 12)}" y="${f(top + this.headerBlock / 2)}" fill="${ink(L.header)}" style="font-size:${f(L.layout.nameSize)}px">${name}</text>`;
       }
       for (let x = 0; x < cols; x++) {
@@ -276,11 +210,7 @@
       const vw = this.o.screenWidth || 1280;
       const vh = vw * this.o.aspect;
       for (const u of this.ghosts) {
-        const c = this.cellRect(
-          { x: u.x * cols, y: u.y * rows, w: u.w * cols, h: u.h * rows },
-          (2 * cols) / vw,
-          (2 * rows) / vh,
-        );
+        const c = this.cellRect({ x: u.x * cols, y: u.y * rows, w: u.w * cols, h: u.h * rows }, (2 * cols) / vw, (2 * rows) / vh);
         base += this.box(c.x, c.y, c.w, c.h, L.ghost);
       }
       this.base.innerHTML = base;
@@ -318,29 +248,11 @@
         const sim = this.simPointer && this.simPointer();
         const pointer = sim || this.realPointer;
         const p = pointer && this.local(pointer);
-        const over =
-          p &&
-          p.inside &&
-          p.x >= g.x &&
-          p.x < g.x + g.w &&
-          p.y >= g.y &&
-          p.y < g.y + g.h;
-        if (
-          over &&
-          (sim ||
-            this.el.contains(
-              document.elementFromPoint(pointer.clientX, pointer.clientY),
-            ))
-        )
-          c = this.cell(p);
+        const over = p && p.inside && p.x >= g.x && p.x < g.x + g.w && p.y >= g.y && p.y < g.y + g.h;
+        if (over && (sim || this.el.contains(document.elementFromPoint(pointer.clientX, pointer.clientY)))) c = this.cell(p);
       }
       const h = this.hover;
-      if (
-        !force &&
-        ((c === null && h === null) ||
-          (c && h && c[0] === h[0] && c[1] === h[1]))
-      )
-        return;
+      if (!force && ((c === null && h === null) || (c && h && c[0] === h[0] && c[1] === h[1]))) return;
       this.hover = c;
       this.drawHover();
     }
@@ -367,31 +279,20 @@
         return;
       }
       const style = this.pending ? this.look.pending : this.look.selection;
-      const c = this.cellRect({
-        x: s.x0,
-        y: s.y0,
-        w: s.x1 - s.x0 + 1,
-        h: s.y1 - s.y0 + 1,
-      });
+      const c = this.cellRect({ x: s.x0, y: s.y0, w: s.x1 - s.x0 + 1, h: s.y1 - s.y0 + 1 });
       const r = Math.min(Math.max(style.radius || 0, 0), c.w / 2, c.h / 2);
       const lw = style.lineWidth === undefined ? 1 : style.lineWidth;
       const fresh = this.sel.style.display === "none";
       if (fresh) this.sel.style.transition = "none";
       this.sel.style.display = "";
-      const box = {
-        x: f(c.x),
-        y: f(this.H - c.y - c.h),
-        width: f(c.w),
-        height: f(c.h),
-      };
+      const box = { x: f(c.x), y: f(this.H - c.y - c.h), width: f(c.w), height: f(c.h) };
       for (const k of Object.keys(box)) {
         this.sel.setAttribute(k, box[k]);
         this.sel.style[k] = box[k] + "px";
       }
       this.sel.setAttribute("rx", f(r));
       this.sel.style.fill = style.fill ? this.css(style.fill) : "none";
-      this.sel.style.stroke =
-        style.stroke && lw > 0 ? this.css(style.stroke) : "none";
+      this.sel.style.stroke = style.stroke && lw > 0 ? this.css(style.stroke) : "none";
       this.sel.style.strokeWidth = f(lw) + "px";
       if (fresh) {
         this.sel.getBoundingClientRect();
@@ -420,11 +321,7 @@
       return {
         x: ((e.clientX - b.left) / b.width) * this.W,
         y: this.H - ((e.clientY - b.top) / b.height) * this.H,
-        inside:
-          e.clientX >= b.left &&
-          e.clientX <= b.right &&
-          e.clientY >= b.top &&
-          e.clientY <= b.bottom,
+        inside: e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom,
       };
     }
 
@@ -444,25 +341,18 @@
 
     toClient(p) {
       const b = this.el.getBoundingClientRect();
-      return {
-        x: b.left + (p.x / this.W) * b.width,
-        y: b.top + ((this.H - p.y) / this.H) * b.height,
-      };
+      return { x: b.left + (p.x / this.W) * b.width, y: b.top + ((this.H - p.y) / this.H) * b.height };
     }
 
     cell(p) {
       const g = this.grid;
-      return [
-        index(p.x, g.x, g.w, this.o.cols),
-        index(p.y, g.y, g.h, this.o.rows),
-      ];
+      return [index(p.x, g.x, g.w, this.o.cols), index(p.y, g.y, g.h, this.o.rows)];
     }
 
     entry(p) {
       for (let i = 0; i < this.list.length; i++) {
         const r = this.entryRect(i);
-        if (p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h)
-          return i;
+        if (p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h) return i;
       }
       return null;
     }
@@ -507,11 +397,7 @@
     setEnd(next) {
       if (!this.active) return;
       const e = this.end;
-      if (
-        (next === null && e === null) ||
-        (next && e && next[0] === e[0] && next[1] === e[1])
-      )
-        return;
+      if ((next === null && e === null) || (next && e && next[0] === e[0] && next[1] === e[1])) return;
       this.end = next;
       this.drawSelection();
       this.on.preview();
@@ -539,12 +425,7 @@
         this.on.cancel();
         return true;
       }
-      if (
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        /^(Digit|Numpad)[1-9]$/.test(e.code)
-      ) {
+      if (!e.metaKey && !e.ctrlKey && !e.altKey && /^(Digit|Numpad)[1-9]$/.test(e.code)) {
         const i = +e.code.slice(-1) - 1;
         if (i < this.o.presets.length) this.on.preset(this.o.presets[i]);
         return true;
@@ -553,12 +434,7 @@
         this.on.commit(e.shiftKey);
         return true;
       }
-      const arrows = {
-        ArrowLeft: [-1, 0],
-        ArrowRight: [1, 0],
-        ArrowDown: [0, -1],
-        ArrowUp: [0, 1],
-      };
+      const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowDown: [0, -1], ArrowUp: [0, 1] };
       if (arrows[e.key]) {
         this.step(arrows[e.key][0], arrows[e.key][1], e.shiftKey);
         return true;
@@ -574,25 +450,14 @@
       if (s) {
         lo = [s.x0, s.y0];
         hi = [s.x1, s.y1];
-        if (resize)
-          hi = [
-            clamp(hi[0] + dx, lo[0], cols - 1),
-            clamp(hi[1] + dy, lo[1], rows - 1),
-          ];
+        if (resize) hi = [clamp(hi[0] + dx, lo[0], cols - 1), clamp(hi[1] + dy, lo[1], rows - 1)];
         else {
           const mx = clamp(dx, -lo[0], cols - 1 - hi[0]);
           const my = clamp(dy, -lo[1], rows - 1 - hi[1]);
           lo = [lo[0] + mx, lo[1] + my];
           hi = [hi[0] + mx, hi[1] + my];
         }
-        if (
-          !this.pending &&
-          lo[0] === s.x0 &&
-          lo[1] === s.y0 &&
-          hi[0] === s.x1 &&
-          hi[1] === s.y1
-        )
-          return;
+        if (!this.pending && lo[0] === s.x0 && lo[1] === s.y0 && hi[0] === s.x1 && hi[1] === s.y1) return;
       }
       this.start = lo;
       this.end = hi;
@@ -604,8 +469,7 @@
     bind() {
       const el = this.el;
       el.addEventListener("pointerdown", (e) => {
-        if (e.button || !this.active || this.dragging || this.pressed !== null)
-          return;
+        if (e.button || !this.active || this.dragging || this.pressed !== null) return;
         if (this.down(this.local(e))) {
           el.setPointerCapture(e.pointerId);
           e.preventDefault();
@@ -615,19 +479,12 @@
         if (this.dragging) this.track(this.local(e), performance.now());
       });
       panels.add(this);
-      window.addEventListener("pointermove", (e) => this.move(e), {
-        passive: true,
-      });
-      window.addEventListener("scroll", () => this.updateHover(), {
-        passive: true,
-      });
+      window.addEventListener("pointermove", (e) => this.move(e), { passive: true });
+      window.addEventListener("scroll", () => this.updateHover(), { passive: true });
       window.addEventListener("resize", () => this.updateHover());
-      document.documentElement.addEventListener("pointerleave", () =>
-        this.move(null),
-      );
+      document.documentElement.addEventListener("pointerleave", () => this.move(null));
       el.addEventListener("pointerup", (e) => {
-        if (this.dragging || this.pressed !== null)
-          this.up(this.local(e), performance.now(), e.shiftKey);
+        if (this.dragging || this.pressed !== null) this.up(this.local(e), performance.now(), e.shiftKey);
         this.move(e);
       });
       el.addEventListener("pointercancel", () => {

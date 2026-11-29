@@ -13,34 +13,22 @@
   const file = root.querySelector("[data-file]");
   const accents = root.querySelector("[data-accents]");
   const isBuiltin = (name) => T.builtin.some((t) => t.name === name);
-  const fileName = () =>
-    isBuiltin(store.name) ? `${store.name} copy.json` : `${store.name}.json`;
+  const fileName = () => (isBuiltin(store.name) ? `${store.name} copy.json` : `${store.name}.json`);
 
   list.innerHTML = all
     .map((t) => {
       const d = T.looks[t.name].dark;
       const accent = T.accents[0].dark;
-      const panelFill = d.panel.fill
-        ? T.css(d.panel.fill, accent)
-        : "transparent";
-      const cell =
-        d.cell.fill && d.cell.fill.a > 0
-          ? T.css(d.cell.fill, accent)
-          : "transparent";
+      const panelFill = d.panel.fill ? T.css(d.panel.fill, accent) : "transparent";
+      const cell = d.cell.fill && d.cell.fill.a > 0 ? T.css(d.cell.fill, accent) : "transparent";
       const sel = T.css(d.selection.fill, accent);
-      const edge =
-        d.selection.stroke && d.selection.stroke.a > 0
-          ? `;box-shadow:inset 0 0 0 1px ${T.css(d.selection.stroke, accent)}`
-          : "";
+      const edge = d.selection.stroke && d.selection.stroke.a > 0 ? `;box-shadow:inset 0 0 0 1px ${T.css(d.selection.stroke, accent)}` : "";
       return `<button class="theme" type="button" data-name="${t.name}" aria-pressed="false"><span class="theme-sw"><i style="background:linear-gradient(${cell},${cell}),linear-gradient(${panelFill},${panelFill}),#2d303c"></i><i style="background:${sel}${edge}"></i></span>${t.name}${t === T.example ? "<em>Example</em>" : ""}</button>`;
     })
     .join("");
 
   accents.innerHTML = T.accents
-    .map(
-      (a, i) =>
-        `<button type="button" style="--c:${a.dark}" aria-label="${a.name}" aria-pressed="false" data-accent="${i}"></button>`,
-    )
+    .map((a, i) => `<button type="button" style="--c:${a.dark}" aria-label="${a.name}" aria-pressed="false" data-accent="${i}"></button>`)
     .join("");
 
   const panels = ["dark", "light"].map((mode) => {
@@ -92,29 +80,14 @@
   function paint() {
     for (const p of panels) {
       const dark = p.mode === "dark";
-      p.setLook(
-        dark ? store.looks.dark : store.looks.light,
-        dark,
-        store.accentColour(dark),
-      );
+      p.setLook(dark ? store.looks.dark : store.looks.light, dark, store.accentColour(dark));
     }
     panels.forEach((p) => p.updateHover(true));
   }
 
   function render() {
-    list
-      .querySelectorAll(".theme")
-      .forEach((b) =>
-        b.setAttribute("aria-pressed", String(b.dataset.name === store.name)),
-      );
-    accents
-      .querySelectorAll("button")
-      .forEach((b) =>
-        b.setAttribute(
-          "aria-pressed",
-          String(+b.dataset.accent === store.accent),
-        ),
-      );
+    list.querySelectorAll(".theme").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.name === store.name)));
+    accents.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.accent === store.accent)));
     if (input.value !== store.text) input.value = store.text;
     hl.innerHTML = T.highlight(store.text, store.accentColour(true)) + "\n";
     file.textContent = fileName();
@@ -147,16 +120,10 @@
     if (b) store.set({ accent: +b.dataset.accent, touched: true });
   });
 
-  root
-    .querySelector('[data-act="reset"]')
-    .addEventListener("click", () => store.pick(store.name, true));
+  root.querySelector('[data-act="reset"]').addEventListener("click", () => store.pick(store.name, true));
 
   root.querySelector('[data-act="save"]').addEventListener("click", () => {
-    const url = URL.createObjectURL(
-      new Blob([store.text.replace(/\n?$/, "\n")], {
-        type: "application/json",
-      }),
-    );
+    const url = URL.createObjectURL(new Blob([store.text.replace(/\n?$/, "\n")], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = fileName();

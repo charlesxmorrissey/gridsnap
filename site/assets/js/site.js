@@ -13,12 +13,8 @@
     nav.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
   };
-  toggle.addEventListener("click", () =>
-    menu(!nav.classList.contains("is-open")),
-  );
-  nav
-    .querySelectorAll(".nav-links a")
-    .forEach((a) => a.addEventListener("click", () => menu(false)));
+  toggle.addEventListener("click", () => menu(!nav.classList.contains("is-open")));
+  nav.querySelectorAll(".nav-links a").forEach((a) => a.addEventListener("click", () => menu(false)));
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && nav.classList.contains("is-open")) {
       menu(false);
@@ -26,8 +22,7 @@
     }
   });
   document.addEventListener("pointerdown", (e) => {
-    if (nav.classList.contains("is-open") && !nav.contains(e.target))
-      menu(false);
+    if (nav.classList.contains("is-open") && !nav.contains(e.target)) menu(false);
   });
 
   document.querySelectorAll("[data-copy]").forEach((box) => {
@@ -79,9 +74,7 @@
     let on = true;
     if ("IntersectionObserver" in window) {
       on = false;
-      new IntersectionObserver((entries) => (on = entries[0].isIntersecting), {
-        threshold: 0.2,
-      }).observe(el);
+      new IntersectionObserver((entries) => (on = entries[0].isIntersecting), { threshold: 0.2 }).observe(el);
     }
     return () => on && !document.hidden && fn();
   }
@@ -94,19 +87,8 @@
 
   const keysHost = document.getElementById("keys-panel");
   if (keysHost && GS) {
-    const panel = new GS.Panel(keysHost, {
-      header: false,
-      list: false,
-      fluid: true,
-      interactive: false,
-      aspect: 0.6,
-    });
-    const caps = Object.fromEntries(
-      Array.from(document.querySelectorAll("#keys-row kbd")).map((k) => [
-        k.dataset.k,
-        k,
-      ]),
-    );
+    const panel = new GS.Panel(keysHost, { header: false, list: false, fluid: true, interactive: false, aspect: 0.6 });
+    const caps = Object.fromEntries(Array.from(document.querySelectorAll("#keys-row kbd")).map((k) => [k.dataset.k, k]));
     const moves = { left: [-1, 0], right: [1, 0], up: [0, 1], down: [0, -1] };
     const script = [
       null,
@@ -133,10 +115,7 @@
     };
     const press = (keys) => {
       keys.forEach((k) => caps[k].classList.add("is-down"));
-      setTimeout(
-        () => keys.forEach((k) => caps[k].classList.remove("is-down")),
-        260,
-      );
+      setTimeout(() => keys.forEach((k) => caps[k].classList.remove("is-down")), 260);
     };
     begin();
     if (reduced) {
@@ -203,13 +182,7 @@
   const sizeHost = document.getElementById("size-panel");
   if (sizeHost && GS) {
     const values = { cols: 12, rows: 8, gap: 8 };
-    const panel = new GS.Panel(sizeHost, {
-      header: false,
-      list: false,
-      fluid: true,
-      interactive: false,
-      aspect: 0.6,
-    });
+    const panel = new GS.Panel(sizeHost, { header: false, list: false, fluid: true, interactive: false, aspect: 0.6 });
     const screen = document.getElementById("size-screen");
     const apply = () => {
       const { cols, rows } = values;
@@ -258,15 +231,9 @@
         button.addEventListener("pointerdown", (e) => {
           if (e.button) return;
           set(values[key] + dir * step);
-          timer = setTimeout(
-            () =>
-              (repeat = setInterval(() => set(values[key] + dir * step), 70)),
-            380,
-          );
+          timer = setTimeout(() => (repeat = setInterval(() => set(values[key] + dir * step), 70)), 380);
         });
-        ["pointerup", "pointerleave", "pointercancel"].forEach((n) =>
-          button.addEventListener(n, stop),
-        );
+        ["pointerup", "pointerleave", "pointercancel"].forEach((n) => button.addEventListener(n, stop));
       };
       hold(less, -1);
       hold(more, 1);
@@ -282,28 +249,18 @@
     });
   });
 
-  const format = (n) =>
-    n >= 1000
-      ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k"
-      : String(n);
+  const format = (n) => (n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k" : String(n));
 
   function showRelease(r) {
-    if (
-      !r ||
-      typeof r.url !== "string" ||
-      r.url.indexOf(`https://github.com/${repo}/releases/download/`) !== 0
-    )
-      return;
+    if (!r || typeof r.url !== "string" || r.url.indexOf(`https://github.com/${repo}/releases/download/`) !== 0) return;
     document.querySelectorAll("[data-release]").forEach((a) => {
       a.href = r.url;
       a.setAttribute("download", "");
     });
     const v = document.querySelector("[data-version]");
-    if (v && /^[\w.-]+$/.test(r.version))
-      v.textContent = `Version ${r.version}`;
+    if (v && /^[\w.-]+$/.test(r.version)) v.textContent = `Version ${r.version}`;
     const size = document.querySelector("[data-size]");
-    if (size && r.size > 0)
-      size.textContent = `The download is ${(r.size / 1e6).toFixed(1)} MB. `;
+    if (size && r.size > 0) size.textContent = `The download is ${(r.size / 1e6).toFixed(1)} MB. `;
   }
 
   function showStars(n) {
@@ -341,21 +298,10 @@
       `https://api.github.com/repos/${repo}/releases/latest`,
       (j) => {
         const asset = (j.assets || []).find((a) => /\.zip$/.test(a.name));
-        return asset
-          ? {
-              version: String(j.tag_name || "").replace(/^v/, ""),
-              url: asset.browser_download_url,
-              size: asset.size,
-            }
-          : null;
+        return asset ? { version: String(j.tag_name || "").replace(/^v/, ""), url: asset.browser_download_url, size: asset.size } : null;
       },
       showRelease,
     );
-    cached(
-      "gs-stars",
-      `https://api.github.com/repos/${repo}`,
-      (j) => j.stargazers_count,
-      showStars,
-    );
+    cached("gs-stars", `https://api.github.com/repos/${repo}`, (j) => j.stargazers_count, showStars);
   }
 })();

@@ -15,13 +15,9 @@
 }
 
 :root {
-  --font:
-    "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono:
-    "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-mac:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geist", "Segoe UI",
-    sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-mac: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geist", "Segoe UI", sans-serif;
   --font-mac-mono: ui-monospace, "SF Mono", Menlo, "Geist Mono", monospace;
   --bg: #07080d;
   --bg-1: #0b0d15;
@@ -172,11 +168,7 @@ kbd {
   height: 1.75em;
   padding: 0 0.42em;
   border-radius: 0.42em;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.13),
-    rgba(255, 255, 255, 0.06)
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.06));
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
@@ -215,8 +207,7 @@ li code {
   color: var(--text);
   font-weight: 500;
   white-space: nowrap;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px
-    no-repeat;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
   background-size: calc(100% - 1.25em) 1px;
   transition: color 0.2s;
 }
@@ -584,21 +575,9 @@ main::before {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(
-      52% 44% at 50% 2%,
-      rgba(47, 125, 246, 0.26),
-      transparent 72%
-    ),
-    radial-gradient(
-      34% 30% at 82% 14%,
-      rgba(132, 92, 255, 0.13),
-      transparent 70%
-    ),
-    radial-gradient(
-      30% 26% at 14% 20%,
-      rgba(47, 125, 246, 0.1),
-      transparent 70%
-    );
+    radial-gradient(52% 44% at 50% 2%, rgba(47, 125, 246, 0.26), transparent 72%),
+    radial-gradient(34% 30% at 82% 14%, rgba(132, 92, 255, 0.13), transparent 70%),
+    radial-gradient(30% 26% at 14% 20%, rgba(47, 125, 246, 0.1), transparent 70%);
 }
 
 .hero-bg::before {
@@ -606,20 +585,11 @@ main::before {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
   background-size: 100px 100px;
   background-position: calc(50% + 50px) 63px;
-  -webkit-mask-image: radial-gradient(
-    ellipse 62% 52% at 50% 6%,
-    #000 10%,
-    transparent 76%
-  );
-  mask-image: radial-gradient(
-    ellipse 62% 52% at 50% 6%,
-    #000 10%,
-    transparent 76%
-  );
+  -webkit-mask-image: radial-gradient(ellipse 62% 52% at 50% 6%, #000 10%, transparent 76%);
+  mask-image: radial-gradient(ellipse 62% 52% at 50% 6%, #000 10%, transparent 76%);
 }
 
 .hero-in {
@@ -816,9 +786,7 @@ h1 {
   --win-dim: #8e8e96;
   --win-line: rgba(255, 255, 255, 0.09);
   --win-edge: rgba(255, 255, 255, 0.16);
-  --win-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 26px 60px -8px rgba(0, 0, 0, 0.6),
-    0 6px 18px rgba(0, 0, 0, 0.3);
+  --win-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 26px 60px -8px rgba(0, 0, 0, 0.6), 0 6px 18px rgba(0, 0, 0, 0.3);
   --side-bg: #26272c;
   --sel-bg: rgba(255, 214, 10, 0.2);
   --term-bg: rgba(14, 16, 24, 0.74);
@@ -841,9 +809,7 @@ h1 {
   --win-dim: #86868c;
   --win-line: rgba(0, 0, 0, 0.09);
   --win-edge: rgba(255, 255, 255, 0.7);
-  --win-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.25), 0 26px 60px -8px rgba(30, 50, 110, 0.38),
-    0 6px 18px rgba(30, 50, 110, 0.14);
+  --win-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25), 0 26px 60px -8px rgba(30, 50, 110, 0.38), 0 6px 18px rgba(30, 50, 110, 0.14);
   --side-bg: #f1f1f4;
   --sel-bg: rgba(255, 196, 0, 0.32);
   --term-bg: rgba(252, 252, 254, 0.8);
@@ -869,18 +835,12 @@ h1 {
 
 .wall-dark {
   background-image: url("../img/wall-dark.webp");
-  background-image: image-set(
-    url("../img/wall-dark-1280.webp") 1x,
-    url("../img/wall-dark.webp") 2x
-  );
+  background-image: image-set(url("../img/wall-dark-1280.webp") 1x, url("../img/wall-dark.webp") 2x);
 }
 
 .wall-light {
   background-image: url("../img/wall-light.webp");
-  background-image: image-set(
-    url("../img/wall-light-1280.webp") 1x,
-    url("../img/wall-light.webp") 2x
-  );
+  background-image: image-set(url("../img/wall-light-1280.webp") 1x, url("../img/wall-light.webp") 2x);
   opacity: 0;
 }
 
@@ -1403,11 +1363,7 @@ h1 {
   font-size: 19px;
   font-weight: 500;
   color: #fff;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.22),
-    rgba(255, 255, 255, 0.1)
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
 }
 
 .demo-bar {
@@ -1779,11 +1735,7 @@ h2 {
   display: flex;
   flex-direction: column;
   border-radius: 22px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.045),
-    rgba(255, 255, 255, 0.018)
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018));
   box-shadow:
     inset 0 0 0 1px var(--line),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -1797,11 +1749,7 @@ h2 {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 0%),
-    rgba(106, 169, 255, 0.11),
-    transparent 62%
-  );
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(106, 169, 255, 0.11), transparent 62%);
   opacity: 0;
   transition: opacity 0.45s;
   pointer-events: none;
@@ -2133,8 +2081,7 @@ h2 {
   border-radius: 5px;
   background-color: rgba(30, 34, 48, 0.62);
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
   background-size: 16.666% 25%;
   background-position: -1px -1px;
   -webkit-backdrop-filter: blur(6px);
@@ -2904,8 +2851,7 @@ h2 {
 }
 
 .editor .tk-s[style] {
-  background: linear-gradient(var(--c), var(--c)) 0 calc(100% - 1px) / 100%
-    1.5px no-repeat;
+  background: linear-gradient(var(--c), var(--c)) 0 calc(100% - 1px) / 100% 1.5px no-repeat;
 }
 
 .editor-note {
@@ -3029,11 +2975,7 @@ h2 {
 .way,
 .first {
   border-radius: 22px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.045),
-    rgba(255, 255, 255, 0.018)
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018));
   box-shadow:
     inset 0 0 0 1px var(--line),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -3603,22 +3545,14 @@ h2 {
 }
 
 .gs-panel[data-mode="dark"] .gs-glass {
-  background: linear-gradient(
-    180deg,
-    rgba(52, 56, 70, 0.56),
-    rgba(24, 26, 34, 0.6)
-  );
+  background: linear-gradient(180deg, rgba(52, 56, 70, 0.56), rgba(24, 26, 34, 0.6));
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.09),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
 }
 
 .gs-panel[data-mode="light"] .gs-glass {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.42),
-    rgba(255, 255, 255, 0.24)
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.24));
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.55),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
@@ -3643,27 +3577,16 @@ h2 {
 }
 
 .gs-panel.has-shadow.no-glass .gs-svg {
-  filter: drop-shadow(0 0 0.5px rgba(0, 0, 0, 0.3))
-    drop-shadow(0 16px 22px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 0 0.5px rgba(0, 0, 0, 0.3)) drop-shadow(0 16px 22px rgba(0, 0, 0, 0.45));
 }
 
-@supports not (
-  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
-) {
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .gs-panel[data-mode="dark"] .gs-glass {
-    background: linear-gradient(
-      180deg,
-      rgba(48, 52, 66, 0.92),
-      rgba(24, 26, 34, 0.94)
-    );
+    background: linear-gradient(180deg, rgba(48, 52, 66, 0.92), rgba(24, 26, 34, 0.94));
   }
 
   .gs-panel[data-mode="light"] .gs-glass {
-    background: linear-gradient(
-      180deg,
-      rgba(246, 248, 252, 0.92),
-      rgba(236, 240, 248, 0.9)
-    );
+    background: linear-gradient(180deg, rgba(246, 248, 252, 0.92), rgba(236, 240, 248, 0.9));
   }
 }
 
