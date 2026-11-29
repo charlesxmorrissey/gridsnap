@@ -1,13 +1,13 @@
 import Cocoa
 
-// A theme is JSON that styles the nine things the panel draws. Each is an object with whichever of fill, stroke, text,
+// A theme is JSON that styles the ten things the panel draws. Each is an object with whichever of fill, stroke, text,
 // lineWidth and radius it uses; "spacing" is the space between cells. Values at the top level hold in both modes, those
 // under "dark" and "light" in one, and whatever a theme leaves out comes from Default.
 // Built-in themes are in BuiltinThemes.swift, the user's are .json files in themesFolder. A theme's id is its name
 // (built-in) or its file name.
-let themeElements = ["panel", "header", "cell", "ghost", "selection", "pending", "hover", "preset", "keycap", "focusRing"]   // fork: "hover" is the cell under the cursor
-// fork: "layout" holds the sizes and behaviour that upstream keeps fixed, so a theme can be Divvy's small panel. Default has upstream's values.
-let layoutProperties = ["width", "cellsHeight", "padding", "headerTop", "iconSize", "headerGap", "nameSize", "dimOthers", "shadow", "glass"]
+let themeElements = ["panel", "header", "cell", "ghost", "selection", "pending", "hover", "preset", "keycap", "focusRing"]
+// "layout" is not an element: it holds the panel's sizes, the shadow and the glass.
+let layoutProperties = ["width", "cellsHeight", "padding", "headerTop", "iconSize", "headerGap", "nameSize", "shadow", "glass"]
 let styleProperties = ["fill", "stroke", "text", "lineWidth", "radius"]
 
 struct ThemeProblem: Error { var text: String }
@@ -30,21 +30,32 @@ struct Paint: Decodable {   // "#RRGGBB", "#RRGGBBAA", "accent" or "none", then 
     }
 }
 struct Style: Decodable { var fill, stroke, text: Paint?; var lineWidth, radius: CGFloat? }
-struct Percent: Decodable {   // "60%"
-    var value: CGFloat
-    init(from d: Decoder) throws {
-        let s = try d.singleValueContainer().decode(String.self)
-        guard s.hasSuffix("%"), let n = Double(s.dropLast()), (0...100).contains(n) else {
-            throw ThemeProblem(text: d.codingPath.map(\.stringValue).joined(separator: ".") + ": “\(s)” is not a percentage such as “60%”.")
-        }
-        value = n / 100
-    }
-}
 struct Layout: Decodable {
     var width: CGFloat, cellsHeight: CGFloat?   // the panel's width; the cells' height, or none for the display's aspect
     var padding, headerTop, iconSize, headerGap, nameSize: CGFloat   // the margin; then, top down, the space above the icon, the icon, the space under it; the name's font size
-    var dimOthers: Percent   // the opacity of the panels on the other displays
     var shadow, glass: Bool
+    enum CodingKeys: String, CodingKey { case width, cellsHeight, padding, headerTop, iconSize, headerGap, nameSize, shadow, glass }
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        width = try c.decode(CGFloat.self, forKey: .width)
+        cellsHeight = c.contains(.cellsHeight) ? try c.decode(CGFloat.self, forKey: .cellsHeight) : nil
+        padding = try c.decode(CGFloat.self, forKey: .padding)
+        headerTop = try c.decode(CGFloat.self, forKey: .headerTop)
+        iconSize = try c.decode(CGFloat.self, forKey: .iconSize)
+        headerGap = try c.decode(CGFloat.self, forKey: .headerGap)
+        nameSize = try c.decode(CGFloat.self, forKey: .nameSize)
+        shadow = try c.decode(Bool.self, forKey: .shadow)
+        glass = try c.decode(Bool.self, forKey: .glass)
+    }
+    var problem: String? {
+        let positive: [(String, CGFloat)] = [("width", width), ("cellsHeight", cellsHeight ?? 1), ("nameSize", nameSize)]
+        let nonNegative: [(String, CGFloat)] = [("padding", padding), ("headerTop", headerTop), ("iconSize", iconSize), ("headerGap", headerGap)]
+        if let p = positive.first(where: { $0.1 <= 0 }) { return "layout.\(p.0) must be more than 0." }
+        if let p = nonNegative.first(where: { $0.1 < 0 }) { return "layout.\(p.0) must be 0 or more." }
+        if let p = (positive + nonNegative).first(where: { $0.1 > 2000 }) { return "layout.\(p.0) must be 2000 or less." }
+        if 2 * padding >= width { return "layout.padding must be less than half of layout.width." }
+        return nil
+    }
 }
 struct Look: Decodable {   // one mode of a theme, complete
     var panel, header, cell, ghost, selection, pending, hover, preset, keycap, focusRing: Style
@@ -104,7 +115,9 @@ func resolved(_ theme: [String: Any], dark: Bool) -> [String: Any] {   // Defaul
 func loadTheme(_ id: String) throws -> (dark: Look, light: Look) {   // both modes, so a mistake shows whichever is in use
     let json = try themeJSON(id)
     func look(_ dark: Bool) throws -> Look {
-        try JSONDecoder().decode(Look.self, from: JSONSerialization.data(withJSONObject: resolved(json, dark: dark)))
+        let l = try JSONDecoder().decode(Look.self, from: JSONSerialization.data(withJSONObject: resolved(json, dark: dark)))
+        if let p = l.layout.problem { throw ThemeProblem(text: p) }
+        return l
     }
     return try (look(true), look(false))
 }
@@ -113,9 +126,8 @@ func themeProblem(_ id: String) -> String? {
     catch let p as ThemeProblem { return p.text }
     catch DecodingError.typeMismatch(_, let c), DecodingError.valueNotFound(_, let c) {
         let path = c.codingPath.map(\.stringValue), last = path.last ?? ""
-        let number = ["lineWidth", "radius", "spacing"].contains(last) || path.first == "layout" && !["dimOthers", "shadow", "glass"].contains(last)
+        let number = ["lineWidth", "radius", "spacing"].contains(last) || path.first == "layout" && !["shadow", "glass"].contains(last)
         if ["shadow", "glass"].contains(last) { return path.joined(separator: ".") + " must be true or false." }
-        if last == "dimOthers" { return path.joined(separator: ".") + " must be a percentage in quotes." }
         return path.joined(separator: ".") + (number ? " must be a number." : " must be a colour in quotes.")
     }
     catch { return (error as NSError).userInfo[NSDebugDescriptionErrorKey] as? String ?? error.localizedDescription }

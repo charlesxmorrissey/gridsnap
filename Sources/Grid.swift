@@ -54,24 +54,30 @@ final class GridView: NSView {
     override var acceptsFirstResponder: Bool { true }
     override func acceptsFirstMouse(for e: NSEvent?) -> Bool { true }
 
-    // fork: the sizes come from the theme's "layout" (Themes.swift), so a theme can ask for Divvy's small fixed panel
+    // the sizes come from the theme's "layout" (Themes.swift)
     var hover: (Int, Int)?   // the cell under the cursor, drawn when the theme styles "hover"
     var showsHeader = false   // the target app's icon and name; set when the grid opens, off without a target or with the header turned off
     var pad: CGFloat { look.layout.padding }
-    var top: CGFloat { let l = look.layout; return showsHeader ? l.headerTop + l.iconSize + l.headerGap : pad }   // from the top edge to the cells
     var list: [Preset] = [], pressed: Int?
     var listHeight: CGFloat { list.isEmpty ? 0 : CGFloat((list.count + 2) / 3) * 20 + 8 }
-    var grid: NSRect { NSRect(x: pad, y: pad + listHeight, width: bounds.width - 2 * pad, height: bounds.height - pad - listHeight - top) }
-    var cellArea: NSRect { NSRect(x: 0, y: 0, width: bounds.width, height: bounds.height - (showsHeader ? look.layout.headerTop + look.layout.iconSize : 0)) }   // the panel minus the icon and name
+    var cellsHeight: CGFloat = 0   // set when the grid opens, from the theme or the display's aspect
+    var grid: NSRect { NSRect(x: pad, y: pad + listHeight, width: look.layout.width - 2 * pad, height: cellsHeight) }
+    var headerHeight: CGFloat { max(look.layout.iconSize, look.layout.nameSize * 1.2) }   // the icon, or the app's name if that is taller
+    var cellArea: NSRect { NSRect(x: 0, y: 0, width: bounds.width, height: bounds.height - (showsHeader ? look.layout.headerTop + headerHeight : 0)) }   // the panel minus the icon and name
     func entryRect(_ i: Int) -> NSRect {
         let w = grid.width / 3
         return NSRect(x: grid.minX + CGFloat(i % 3) * w, y: pad + CGFloat((list.count - 1) / 3 - i / 3) * 20, width: w, height: 20)
     }
     func entry(_ e: NSEvent) -> Int? { list.indices.first { entryRect($0).contains(convert(e.locationInWindow, from: nil)) } }
-    func cell(_ e: NSEvent) -> (Int, Int) {
-        let p = convert(e.locationInWindow, from: nil)
-        return (min(max(Int((p.x - grid.minX) / grid.width * CGFloat(cols)), 0), cols - 1),
-                min(max(Int((p.y - grid.minY) / grid.height * CGFloat(rows)), 0), rows - 1))
+    func cell(_ e: NSEvent) -> (Int, Int) { cell(at: convert(e.locationInWindow, from: nil)) }
+    func cell(at p: NSPoint) -> (Int, Int) {
+        func index(_ v: CGFloat, _ lo: CGFloat, _ size: CGFloat, _ n: Int) -> Int {
+            if v < lo || size <= 0 { return 0 }
+            if v >= lo + size { return n - 1 }
+            let f = (v - lo) / size * CGFloat(n)
+            return f.isFinite ? Int(min(max(f, 0), CGFloat(n - 1))) : 0
+        }
+        return (index(p.x, grid.minX, grid.width, cols), index(p.y, grid.minY, grid.height, rows))
     }
     var selection: (x: ClosedRange<Int>, y: ClosedRange<Int>)? {
         guard let s = start, let e = end else { return nil }
@@ -85,7 +91,7 @@ final class GridView: NSView {
     var selectionFrame: NSRect? { selectionFraction.map { screenFrame(fraction: $0, on: screen) } }
 
     var ghosts: [NSRect] = []
-    func clear() { start = nil; end = nil; pending = false; pressed = nil; hover = nil; needsDisplay = true; onPanel() }
+    func clear() { start = nil; end = nil; pending = false; pressed = nil; needsDisplay = true; onPanel() }
     // A drag that leaves the panel keeps its edge cells for the grace time, so overshooting the edge and releasing still snaps.
     // After that the selection lapses as it always did: the window goes back, and releasing cancels.
     var leftAt: TimeInterval?, lapse: Timer?
@@ -95,15 +101,15 @@ final class GridView: NSView {
         trackingAreas.forEach(removeTrackingArea)
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
     }
-    override func mouseMoved(with e: NSEvent) {
+    func hoverCell(at p: NSPoint) -> (Int, Int)? {
         let styled = look.hover.fill != nil || look.hover.stroke != nil
-        let c = styled && grid.contains(convert(e.locationInWindow, from: nil)) ? cell(e) : nil
+        return styled && grid.contains(p) ? cell(at: p) : nil
+    }
+    override func mouseMoved(with e: NSEvent) {
+        let c = hoverCell(at: convert(e.locationInWindow, from: nil))
         if c?.0 != hover?.0 || c?.1 != hover?.1 { hover = c; needsDisplay = true }
     }
-    override func mouseEntered(with e: NSEvent) {   // the display under the cursor is the target, so its panel takes the keyboard and the others dim
-        if gridActive, !panel.isKeyWindow { panel.makeKey(); panel.makeFirstResponder(self) }
-        mouseMoved(with: e)
-    }
+    override func mouseEntered(with e: NSEvent) { mouseMoved(with: e) }
     override func mouseExited(with e: NSEvent) { if hover != nil { hover = nil; needsDisplay = true } }
     func claim() { for g in grids where g !== self { g.clear() } }   // a selection here drops any on another display
 
@@ -112,7 +118,7 @@ final class GridView: NSView {
         let p = convert(e.locationInWindow, from: nil)
         guard cellArea.contains(p) else { return }   // a click on the header selects nothing
         if !list.isEmpty, p.y < grid.minY - 4 { pressed = entry(e); needsDisplay = true; return }
-        dragging = self; claim(); onPanel(); start = cell(e); end = start; pending = false; needsDisplay = true   // no preview yet: one cell is a tiny window, wait for the drag
+        dragging = self; claim(); onPanel(); start = cell(e); end = start; pending = false; hover = nil; needsDisplay = true   // no preview yet: one cell is a tiny window, wait for the drag
     }
     func track(_ e: NSEvent) {   // anywhere on the panel, header included, a drag keeps the edge cell; outside the panel it does so for the grace time, then = no selection, so releasing there cancels
         guard gridActive else { return }
@@ -205,7 +211,7 @@ final class GridView: NSView {
         }
         paint(rim(look.panel), look.panel)
         if showsHeader, let app = targetApp {   // header: the app the window belongs to, same on every display
-            let size = look.layout.iconSize, icon = NSRect(x: grid.minX + max(look.spacing, 0) / 2, y: cellArea.maxY, width: size, height: size)   // in line with the first cell
+            let size = look.layout.iconSize, icon = NSRect(x: grid.minX + 2, y: cellArea.maxY + (headerHeight - size) / 2, width: size, height: size)
             app.icon?.draw(in: icon, from: .zero, operation: .sourceOver, fraction: 1)
             let name = NSAttributedString(string: app.localizedName ?? "", attributes: [
                 .font: NSFont.systemFont(ofSize: look.layout.nameSize, weight: .medium), .foregroundColor: ink(look.header), .paragraphStyle: style])
@@ -244,7 +250,7 @@ final class GridView: NSView {
             (p.name as NSString).draw(in: NSRect(x: cap.maxX + 6, y: r.minY + 2, width: r.maxX - cap.maxX - 12, height: 15),
                                       withAttributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: ink(look.preset), .paragraphStyle: style])
         }
-        if let h = hover, start == nil || pending {   // under the cursor, until a drag starts
+        if let h = hover, dragging !== self, gridActive {   // under the cursor, until a drag starts
             cells(NSRect(x: h.0, y: h.1, width: 1, height: 1), look.hover)
         }
         if grids.count > 1, window?.isKeyWindow == true {
@@ -254,15 +260,17 @@ final class GridView: NSView {
     }
 }
 
-// fork: a theme can fade the panels on the other displays ("dimOthers") instead of, or as well as, drawing the focus ring
-func dimAlpha(_ g: GridView) -> CGFloat { g.panel.isKeyWindow ? 1 : look.layout.dimOthers.value }
-func refreshDim() { NSAnimationContext.runAnimationGroup { c in c.duration = 0.12; grids.forEach { $0.panel.animator().alphaValue = dimAlpha($0) } } }
-var panelsGlass = true   // what the pooled panels were built with; showGrid starts over when the theme's "glass" differs
-
 final class Panel: NSPanel {
     override var canBecomeKey: Bool { true }
+    var hasGlass = true
+    func useGlass(_ glass: Bool, around view: GridView) {
+        guard glass != hasGlass else { return }
+        if #available(macOS 26, *) { (contentView as? NSGlassEffectView)?.contentView = nil }
+        view.removeFromSuperview()
+        contentView = backdrop(view, glass: glass); hasGlass = glass
+    }
     var grid: GridView? { grids.first { $0.panel === self } }
-    override func becomeKey() { super.becomeKey(); grid?.needsDisplay = true; if gridActive { refreshDim() } }
+    override func becomeKey() { super.becomeKey(); grid?.needsDisplay = true }
     override func resignKey() {   // the keyboard moving to another grid panel (Tab, a click on it) keeps the grid; anywhere else dismisses
         super.resignKey()
         grid?.needsDisplay = true
@@ -270,11 +278,11 @@ final class Panel: NSPanel {
     }
 }
 
-func makePanel(_ view: GridView) -> Panel {
-    let panel = Panel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+func backdrop(_ view: GridView, glass hasGlass: Bool) -> NSView {
     let glass: NSView
-    if !panelsGlass {   // fork: a theme with "glass": false gets a clear backdrop, so its panel fill is all there is behind the cells
+    if !hasGlass {   // a theme with "glass": false gets a clear backdrop, so its panel fill is all there is behind the cells
         glass = NSView(); glass.wantsLayer = true; glass.layer?.masksToBounds = true; glass.addSubview(view)
+        glass.layer?.backgroundColor = NSColor(white: 0, alpha: 1 / 255).cgColor   // invisible, but not fully clear, so that a click there reaches the grid
     } else if #available(macOS 26, *) {
         let g = NSGlassEffectView(); g.contentView = view; glass = g
         g.wantsLayer = true; g.layer?.masksToBounds = true  // clip the backdrop too
@@ -282,7 +290,12 @@ func makePanel(_ view: GridView) -> Panel {
         let v = NSVisualEffectView(); v.material = .hudWindow; v.state = .active
         v.wantsLayer = true; v.addSubview(view); glass = v
     }
-    panel.contentView = glass   // showGrid gives it the theme's corner radius and light or dark appearance
+    return glass
+}
+
+func makePanel(_ view: GridView) -> Panel {
+    let panel = Panel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    panel.contentView = backdrop(view, glass: true)   // showGrid gives it the theme's corner radius and light or dark appearance
     panel.hasShadow = false  // a shadow is computed on the square bounds and leaks through the corners
     panel.level = .floating
     panel.isOpaque = false
@@ -303,7 +316,6 @@ func showGrid() {
     let dark = darkMode, theme = (try? loadTheme(themeID)) ?? (try! loadTheme("Default"))   // read on every open, so an edited theme file shows at once; a broken one falls back
     look = dark ? theme.dark : theme.light
     let radius = max(look.panel.radius ?? 0, 0), lay = look.layout
-    if lay.glass != panelsGlass { (grids + spare).forEach { $0.panel.orderOut(nil) }; grids = []; spare = []; panelsGlass = lay.glass }   // the backdrop is built with the panel
     while grids.count < screens.count { grids.append(spare.popLast() ?? GridView()) }
     while grids.count > screens.count { let g = grids.removeLast(); g.clear(); g.panel.orderOut(nil); spare.append(g) }
     let frame = original.map { NSRect(x: $0.0.x, y: top - $0.0.y - $0.1.height, width: $0.1.width, height: $0.1.height) }
@@ -321,24 +333,31 @@ func showGrid() {
                 g.start = (x.lowerBound, y.lowerBound); g.end = (x.upperBound, y.upperBound); g.pending = true
             }
         }
-        let f = s.visibleFrame, w = lay.width, cellsHigh = lay.cellsHeight ?? w * f.height / f.width - 2 * lay.padding   // without "cellsHeight" the cells keep the display's aspect
-        let h = cellsHigh + 2 * lay.padding + g.listHeight + (header ? lay.headerTop + lay.iconSize + lay.headerGap - lay.padding : 0)   // the list and the header add to the cells
+        let f = s.visibleFrame, w = lay.width, cellsHigh = lay.cellsHeight ?? (w - 2 * lay.padding) * f.height / f.width   // without "cellsHeight" the cells keep the display's aspect
+        let h = cellsHigh + 2 * lay.padding + g.listHeight + (header ? lay.headerTop + g.headerHeight + lay.headerGap - lay.padding : 0)   // the list and the header add to the cells
+        let fit = min(1, f.width / w, f.height / h)   // a panel larger than the display is drawn smaller as a whole
+        g.panel.useGlass(lay.glass, around: g)
         g.panel.hasShadow = lay.shadow
         g.panel.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        g.panel.contentView?.layer?.cornerRadius = radius
-        if #available(macOS 26, *) { (g.panel.contentView as? NSGlassEffectView)?.cornerRadius = radius }
-        g.panel.setFrame(NSRect(x: f.midX - w / 2, y: f.midY - h / 2, width: w, height: h), display: true)
+        g.panel.contentView?.layer?.cornerRadius = radius * fit
+        if #available(macOS 26, *) { (g.panel.contentView as? NSGlassEffectView)?.cornerRadius = radius * fit }
+        g.panel.setFrame(NSRect(x: f.midX - w * fit / 2, y: f.midY - h * fit / 2, width: w * fit, height: h * fit), display: true)
         g.frame = g.panel.contentView!.bounds
+        g.bounds = NSRect(x: 0, y: 0, width: w, height: h); g.cellsHeight = cellsHigh
+        g.hover = g.hoverCell(at: g.convert(g.panel.convertPoint(fromScreen: NSEvent.mouseLocation), from: nil))   // the pointer may not move when the grid opens
         g.panel.alphaValue = 0
         g.panel.orderFront(nil)
+        if lay.shadow { g.panel.display(); g.panel.invalidateShadow() }
     }
     gridActive = true
+    grids.forEach { $0.needsDisplay = true }
     key.panel.makeKeyAndOrderFront(nil)
     key.panel.makeFirstResponder(key)
-    refreshDim()
+    NSAnimationContext.runAnimationGroup { c in c.duration = 0.12; grids.forEach { $0.panel.animator().alphaValue = 1 } }
 }
 func hideGrid() {
     recordMode = false
+    grids.forEach { $0.hover = nil; $0.needsDisplay = true }
     NSAnimationContext.runAnimationGroup({ c in c.duration = 0.10; grids.forEach { $0.panel.animator().alphaValue = 0 } }) {
         if !gridActive { grids.forEach { $0.panel.orderOut(nil) } }
     }

@@ -11,6 +11,10 @@ one second by default. The dev build sets that time very high, so that a drag pa
 cells and only Esc cancels: `defaults write com.zerodivisionerror.gridsnap.dev grace -float 100000`. `clamp.swift`
 tests this.
 
+`Divvy.json` is a theme that looks like Divvy's panel. It needs GridSnap 0.1.16 or later. To use it, copy it into
+`~/Library/Application Support/GridSnap/Themes` and choose Divvy in Settings. For even gaps, also turn off **Wider gaps
+at halves, thirds and quarters**.
+
 The Swift files drive the running dev build with synthetic events. Each takes the GridSnap pid and the TextEdit pid:
 `swift dev/checks.swift $(pgrep -x GridSnap) $(pgrep -x TextEdit)`. `gridtest.swift` opens the grid and drags or uses
 the keyboard across displays, `checks.swift` covers presets, undo and ghosts, `record.swift` drives record mode from
