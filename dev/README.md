@@ -11,7 +11,8 @@ one second by default. The dev build sets that time very high, so that a drag pa
 cells and only Esc cancels: `defaults write com.zerodivisionerror.gridsnap.dev grace -float 100000`. `clamp.swift`
 tests this.
 
-`Divvy.json` is a theme that looks like Divvy's panel. It needs GridSnap 0.1.16 or later. To use it, copy it into
+`Divvy.json` is a theme that looks like Divvy's panel. It needs this fork, because of the `dimOthers` key. Without
+that key it loads in GridSnap 0.1.16 or later. To use it, copy it into
 `~/Library/Application Support/GridSnap/Themes` and choose Divvy in Settings. For even gaps, also turn off **Wider gaps
 at halves, thirds and quarters**.
 
