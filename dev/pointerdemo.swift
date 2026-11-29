@@ -2,7 +2,7 @@ import AppKit
 import Carbon
 // Drives the grid on two displays for the dimOthers still images and the keyFollowsPointer clip. dev/pointerdemo.sh runs it.
 //   pointerdemo still /tmp/out   opens the grid, saves out-open-d1.png and -d2.png, presses Tab, saves out-tab-d1.png and -d2.png
-//   pointerdemo clip /tmp/out    records out-d1.mov and -d2.mov: open, the pointer goes to display 2, arrow keys, Return
+//   pointerdemo clip /tmp/out    records out-d1.mov and -d2.mov: open, the pointer goes to display 2, an arrow key, Shift+←, Return
 let mode = CommandLine.arguments[1], out = CommandLine.arguments[2]
 func key(_ k: Int, down: Bool, _ flags: CGEventFlags) { let e = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(k), keyDown: down)!; e.flags = flags; e.post(tap: .cghidEventTap); usleep(40_000) }
 func press(_ k: Int, _ flags: CGEventFlags = []) { key(k, down: true, flags); key(k, down: false, flags) }
@@ -44,7 +44,9 @@ if mode == "still" {
     print("panels:", panels())
     glide(to: CGPoint(x: p2.midX, y: p2.maxY + 40), steps: 60); usleep(600_000)   // under display 2's panel: nothing changes yet
     glide(to: CGPoint(x: p2.midX, y: p2.midY), steps: 25); usleep(1_800_000)      // onto the panel: it takes the keyboard
-    press(kVK_RightArrow); usleep(700_000); press(kVK_RightArrow); usleep(700_000); press(kVK_DownArrow); usleep(1_200_000)   // the keys act on display 2
+    press(kVK_RightArrow); usleep(900_000)   // the keys act on display 2: the first arrow selects the whole display,
+    for _ in 1...3 { press(kVK_LeftArrow, .maskShift); usleep(600_000) }   // and Shift+← makes the selection smaller, down to the left half
+    usleep(600_000)
     press(kVK_Return); usleep(1_500_000)
     print("panels at end:", panels().count)
     recs.forEach { $0.waitUntilExit() }
