@@ -8,6 +8,8 @@ Press ⌃⌥D (Control-Option-D). A grid panel appears on every display. The pan
 
 Click a cell, or drag across the cells you want. The window follows your drag and snaps when you release. Wider gaps between the cells mark the halves, thirds and quarters of the display.
 
+If you want the window to stay still until you release, run `defaults write com.zerodivisionerror.gridsnap livePreview -bool false` in Terminal. When you release the mouse or press Return, the window moves one time.
+
 If your drag leaves the cells but stays on the panel, the nearest cells stay selected.
 
 If your drag leaves the panel, the nearest cells stay selected for one second. A fast drag that overshoots the panel therefore still snaps the window when you release. After one second off the panel, the window returns to where it was, and releasing there cancels the snap. Drag back onto the panel to select cells again.

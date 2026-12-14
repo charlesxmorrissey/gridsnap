@@ -5,6 +5,7 @@ import Carbon
 // (theme: a built-in name or a file name; appearance: 0 match system, 1 light, 2 dark) and presets live in UserDefaults.
 // So does grace, the seconds a drag keeps its selection after leaving the panel; it has no control in Settings.
 // Nor does keyFollowsPointer: when it is on, the panel that the pointer enters takes the keyboard, without a click or Tab.
+// Nor does livePreview: when it is off, the window stays where it is until the release or Return, and then moves once.
 let defaultPresets = [
     Preset(name: "Full screen", x: 0, y: 0, w: 1, h: 1, keyCode: kVK_ANSI_F, keyMods: optionKey | controlKey, keyLabel: "⌃⌥F"),
     Preset(name: "Left half", x: 0, y: 0, w: 0.5, h: 1),
@@ -25,7 +26,7 @@ let defaults: UserDefaults = {
             d.set(try! JSONEncoder().encode(old + defaultPresets.dropFirst(old.count)), forKey: "presets")
         }
     }
-    d.register(defaults: ["cols": 12, "rows": 8, "gap": 0, "showHeader": true, "showList": true, "showMarks": true, "theme": "Default", "appearance": 0, "grace": 1.0, "keyFollowsPointer": false,
+    d.register(defaults: ["cols": 12, "rows": 8, "gap": 0, "showHeader": true, "showList": true, "showMarks": true, "theme": "Default", "appearance": 0, "grace": 1.0, "keyFollowsPointer": false, "livePreview": true,
                           "presets": try! JSONEncoder().encode(defaultPresets)])
     return d
 }()
