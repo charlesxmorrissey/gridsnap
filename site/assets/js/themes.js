@@ -414,12 +414,15 @@
     return merged(mode(defaultTheme), mode(theme));
   }
 
+  function percent(s) {
+    return /^\+?(\d+\.?\d*|\.\d+)%$/.test(s) && parseFloat(s) <= 100 ? parseFloat(s) / 100 : null;
+  }
+
   function paint(s, path) {
     const bad = new ThemeProblem(`${path}: “${s}” is not a colour.`);
     const parts = s.toLowerCase().split(" ").filter(Boolean);
-    let alpha = 1;
-    if (parts.length === 2 && /^\+?(\d+\.?\d*|\.\d+)%$/.test(parts[1]) && parseFloat(parts[1]) <= 100) alpha = parseFloat(parts[1]) / 100;
-    else if (parts.length !== 1) throw bad;
+    const alpha = parts.length === 1 ? 1 : parts.length === 2 ? percent(parts[1]) : null;
+    if (alpha === null) throw bad;
     if (parts[0] === "accent") return { accent: true, a: alpha };
     if (parts[0] === "none") return { r: 0, g: 0, b: 0, a: 0 };
     const hex = parts[0].slice(1);
@@ -461,8 +464,10 @@
       if (p === "shadow" || p === "glass") {
         if (typeof v !== "boolean") throw new ThemeProblem(`layout.${p} must be true or false.`);
       } else if (p === "dimOthers") {
-        const n = typeof v === "string" && /^\d+(\.\d+)?%$/.test(v) ? parseFloat(v) : NaN;
-        if (!(n >= 0 && n <= 100)) throw new ThemeProblem("layout.dimOthers must be a percentage in quotes.");
+        if (typeof v !== "string") throw new ThemeProblem("layout.dimOthers must be a percentage in quotes.");
+        l[p] = percent(v);
+        if (l[p] === null) throw new ThemeProblem(`layout.dimOthers: “${v}” is not a percentage such as “60%”.`);
+        continue;
       } else if (p === "cellsHeight" && v === undefined) continue;
       else if (typeof v !== "number") throw new ThemeProblem(`layout.${p} must be a number.`);
       l[p] = v;
@@ -473,6 +478,7 @@
     if (nonNegative) throw new ThemeProblem(`layout.${nonNegative} must be 0 or more.`);
     const tooLarge = ["width", "cellsHeight", "nameSize", "padding", "headerTop", "iconSize", "headerGap"].find((p) => l[p] > 2000);
     if (tooLarge) throw new ThemeProblem(`layout.${tooLarge} must be 2000 or less.`);
+    if (l.dimOthers < 0.1) throw new ThemeProblem("layout.dimOthers must be 10% or more.");
     if (2 * l.padding >= l.width) throw new ThemeProblem("layout.padding must be less than half of layout.width.");
     return l;
   }
