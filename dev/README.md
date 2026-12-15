@@ -14,8 +14,8 @@ tests this.
 The dev build also turns on `keyFollowsPointer`, so that the panel under the pointer takes the keyboard and, with
 `dimOthers` in the theme, is the bright one: `defaults write com.zerodivisionerror.gridsnap.dev keyFollowsPointer -bool true`.
 
-`Divvy.json` is a theme that looks like Divvy's panel. It needs this fork, because of the `dimOthers` key. Without
-that key it loads in GridSnap 0.1.16 or later. To use it, copy it into
+`Divvy.json` is a theme that looks like Divvy's panel. The `dimOthers` key needs this fork or a GridSnap release
+after 0.1.16. Without that key it loads in GridSnap 0.1.16. To use it, copy it into
 `~/Library/Application Support/GridSnap/Themes` and choose Divvy in Settings. For even gaps, also turn off **Wider gaps
 at halves, thirds and quarters**.
 

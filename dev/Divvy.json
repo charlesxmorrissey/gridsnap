@@ -2,7 +2,7 @@
 // even 3pt gap, the cell under the cursor lit. Divvy itself is dark only; the
 // light version is the same panel with the blacks and whites exchanged, and a denser backdrop because there is no glass.
 // "hover" and "layout" need GridSnap 0.1.16 or later (docs/themes.md). "dimOthers" fades the panels on the other
-// displays and works only in this fork. For upstream GridSnap, delete that key.
+// displays and needs this fork or a GridSnap release after 0.1.16. For GridSnap 0.1.16, delete that key.
 // For even gaps, also turn off "Wider gaps at halves, thirds and quarters" in Settings.
 {
   "panel":     { "lineWidth": 1, "radius": 12 },
